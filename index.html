@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --navy: #0d1f3c;
+    --navy-mid: #1a3a6e;
+    --blue: #2a5298;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --cream: #f5f2eb;
+    --cream-dark: #ede5d0;
+    --text-dark: #1a1a1a;
+    --text-mid: #3a3a4a;
+  }
+  body { font-family: 'Noto Serif Bengali', serif; background: var(--cream); color: var(--text-dark); min-height: 100vh; overflow-x: hidden; }
+
+  .header { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, var(--blue) 100%); padding: 32px 24px 28px; text-align: center; position: relative; overflow: hidden; }
+  .header::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+  .header-arabic { font-family: 'Amiri', serif; font-size: 28px; color: var(--gold-light); margin-bottom: 8px; text-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+  .header-title { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .header-subtitle { font-size: 13px; color: rgba(255,255,255,0.7); margin-bottom: 8px; }
+  .gold-line { width: 60px; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 12px auto; }
+
+  /* Hadis ref pills */
+  .hadis-pills { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; }
+  .hadis-pill { display: inline-block; background: rgba(255,255,255,0.1); border: 1px solid rgba(201,168,76,0.5); color: var(--gold-light); padding: 4px 12px; border-radius: 12px; font-size: 11px; }
+  .hadis-pill span { color: white; font-weight: 700; }
+
+  .tab-nav { display: flex; background: var(--navy); padding: 0 16px; gap: 4px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(0,0,0,0.2); }
+  .tab-btn { flex: 1; padding: 14px 8px; background: transparent; border: none; color: rgba(255,255,255,0.5); font-family: 'Noto Serif Bengali', serif; font-size: 13px; cursor: pointer; transition: all 0.3s; border-bottom: 3px solid transparent; font-weight: 600; }
+  .tab-btn.active { color: var(--gold-light); border-bottom-color: var(--gold); }
+
+  .content { padding: 16px; max-width: 600px; margin: 0 auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .rakat-header { display: flex; align-items: center; gap: 12px; margin: 8px 0 14px; }
+  .rakat-badge { background: linear-gradient(135deg, var(--navy), var(--blue)); color: white; padding: 6px 16px; border-radius: 20px; font-size: 14px; font-weight: 700; box-shadow: 0 3px 10px rgba(13,31,60,0.3); }
+  .rakat-line { flex: 1; height: 1px; background: linear-gradient(90deg, var(--blue), transparent); }
+
+  .step-card { background: white; border-radius: 12px; margin-bottom: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid var(--cream-dark); transition: transform 0.2s; animation: fadeIn 0.3s ease forwards; }
+  .step-card:hover { transform: translateY(-1px); }
+  .step-card.special { border-color: var(--gold); box-shadow: 0 2px 12px rgba(201,168,76,0.2); }
+  .step-card.takbir { border-left: 4px solid var(--blue); }
+  .step-card.warning { border-left: 4px solid var(--gold); background: #fffdf5; }
+
+  .step-top { display: flex; align-items: flex-start; padding: 12px 14px; gap: 12px; }
+  .step-num { width: 28px; height: 28px; background: linear-gradient(135deg, var(--navy), var(--blue)); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+  .step-num.gold { background: linear-gradient(135deg, #8a6a1a, var(--gold)); }
+  .step-body { flex: 1; }
+  .step-title { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .step-desc { font-size: 13px; color: #555; line-height: 1.6; }
+  .step-arabic { font-family: 'Amiri', serif; font-size: 18px; color: var(--navy); direction: rtl; text-align: right; padding: 10px 14px; background: linear-gradient(135deg, #f0f4ff, #e8eef8); border-top: 1px solid var(--cream-dark); line-height: 1.8; }
+
+  .hand-indicator { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; margin-top: 6px; }
+  .hand-indicator.release { background: #fff0e0; color: #8a4a00; }
+  .hand-indicator.bind { background: #e0e8ff; color: #1a2a6e; }
+  .hand-indicator.rukoo { background: #e8f5e9; color: #1a5a2a; }
+
+  .takbir-count { display: flex; gap: 6px; padding: 8px 14px; background: #f0f4ff; border-top: 1px solid var(--cream-dark); align-items: center; flex-wrap: wrap; }
+  .count-label { font-size: 11px; color: #666; }
+  .count-pill { background: var(--navy); color: white; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+
+  /* Main hadis reference box */
+  .hadis-box { background: linear-gradient(135deg, #f0f4ff, #e8eef8); border: 1px solid var(--blue); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+  .hadis-arabic { font-family: 'Amiri', serif; font-size: 17px; color: var(--navy); direction: rtl; text-align: right; margin-bottom: 8px; line-height: 1.8; }
+  .hadis-bangla { font-size: 12px; color: #555; font-style: italic; line-height: 1.6; }
+
+  /* Source table */
+  .source-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+  .source-table th { background: var(--navy); color: white; padding: 7px 10px; text-align: center; font-weight: 700; }
+  .source-table td { padding: 7px 10px; border-bottom: 1px solid var(--cream-dark); text-align: center; color: var(--text-mid); }
+  .source-table tr:last-child td { border-bottom: none; }
+  .source-table tr:nth-child(even) td { background: #f8f8ff; }
+  .source-num { font-weight: 700; color: var(--navy); }
+  .source-grade-sahih { color: #1a7a1a; font-weight: 700; }
+  .source-grade-hasan { color: #1a5a8a; font-weight: 700; }
+
+  .before-card { background: white; border-radius: 16px; overflow: hidden; margin-bottom: 14px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); border: 1px solid var(--cream-dark); }
+  .before-header { background: linear-gradient(135deg, var(--navy), var(--navy-mid)); padding: 14px 18px; display: flex; align-items: center; gap: 10px; }
+  .before-header-icon { width: 32px; height: 32px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .before-header h3 { color: white; font-size: 15px; font-weight: 700; }
+  .before-list { padding: 12px 16px; list-style: none; }
+  .before-list li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--cream-dark); font-size: 13px; color: var(--text-mid); line-height: 1.5; }
+  .before-list li:last-child { border-bottom: none; }
+  .before-list li::before { content: '✦'; color: var(--gold); font-size: 10px; flex-shrink: 0; margin-top: 3px; }
+
+  .compare-note { background: linear-gradient(135deg, #fff8e0, #fff3cc); border: 1px solid var(--gold); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; font-size: 13px; color: #5a4a00; line-height: 1.6; }
+
+  .summary-card { background: white; border-radius: 16px; overflow: hidden; margin-top: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); border: 1px solid var(--cream-dark); }
+  .summary-header { background: linear-gradient(135deg, var(--navy), var(--blue)); padding: 14px 18px; color: white; font-size: 15px; font-weight: 700; text-align: center; }
+  .summary-table { width: 100%; border-collapse: collapse; }
+  .summary-table th { background: var(--cream-dark); padding: 10px 12px; font-size: 12px; font-weight: 700; color: var(--navy); text-align: center; }
+  .summary-table td { padding: 10px 12px; font-size: 12px; border-bottom: 1px solid var(--cream-dark); text-align: center; color: var(--text-mid); line-height: 1.5; }
+  .summary-table tr:last-child td { border-bottom: none; }
+  .summary-table tr:nth-child(even) td { background: #fafaf8; }
+
+  .after-card { background: white; border-radius: 16px; overflow: hidden; margin-top: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); border: 1px solid var(--cream-dark); }
+  .after-header { background: linear-gradient(135deg, #8a6a1a, var(--gold)); padding: 14px 18px; color: white; font-size: 15px; font-weight: 700; }
+  .after-item { padding: 12px 18px; border-bottom: 1px solid var(--cream-dark); font-size: 13px; color: var(--text-mid); display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; }
+  .after-item:last-child { border-bottom: none; }
+  .dua-box { background: linear-gradient(135deg, #f0f4ff, #e8eef8); border: 1px solid var(--blue); border-radius: 12px; padding: 14px 16px; margin: 8px 16px 16px; text-align: center; }
+  .dua-arabic { font-family: 'Amiri', serif; font-size: 20px; color: var(--navy); direction: rtl; margin-bottom: 8px; line-height: 1.8; }
+  .dua-bangla { font-size: 13px; color: #555; font-style: italic; }
+
+  .nav-btn { background: linear-gradient(135deg, var(--navy), var(--blue)); color: white; border: none; padding: 12px 28px; border-radius: 24px; font-family: 'Noto Serif Bengali', serif; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(13,31,60,0.3); display: block; margin: 16px auto 8px; }
+  .footer { text-align: center; padding: 20px 16px; color: #888; font-size: 12px; border-top: 1px solid var(--cream-dark); margin-top: 8px; }
+  .footer-arabic { font-family: 'Amiri', serif; font-size: 16px; color: var(--navy); margin-bottom: 4px; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-arabic">صلاة العيد</div>
+  <div class="gold-line"></div>
+  <div class="header-title">সহীহ হাদিস অনুযায়ী ঈদের নামায</div>
+  <div class="header-subtitle">৭+৫ তাকবীর পদ্ধতি</div>
+  <div class="hadis-pills">
+    <div class="hadis-pill">আবু দাউদ <span>#১১৫১</span></div>
+    <div class="hadis-pill">ইবনে মাজাহ <span>#১২৭৮</span></div>
+    <div class="hadis-pill">আহমদ <span>#৬৬৮৮</span></div>
+    <div class="hadis-pill">তিরমিযী <span>#৫৩৬</span></div>
+  </div>
+</div>
+
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="showTab('before')">নামাযের আগে</button>
+  <button class="tab-btn" onclick="showTab('rakat1')">১ম রাকাত</button>
+  <button class="tab-btn" onclick="showTab('rakat2')">২য় রাকাত</button>
+  <button class="tab-btn" onclick="showTab('summary')">হাদিস ও সারসংক্ষেপ</button>
+</div>
+
+<div class="content">
+
+  <!-- Before -->
+  <div class="tab-panel active" id="before">
+
+    <div class="hadis-box">
+      <div class="hadis-arabic">كَبَّرَ فِي عِيدٍ اثْنَتَيْ عَشْرَةَ تَكْبِيرَةً، سَبْعًا فِي الأُولَى، وَخَمْسًا فِي الأُخْرَى</div>
+      <div class="hadis-bangla">"নবী ﷺ ঈদের নামাযে মোট বারোটি তাকবীর দিলেন — প্রথম রাকাতে সাতটি এবং দ্বিতীয় রাকাতে পাঁচটি।"</div>
+      <table class="source-table" style="margin-top:10px;">
+        <tr><th>কিতাব</th><th>হাদিস নম্বর</th><th>মান</th></tr>
+        <tr><td>আবু দাউদ</td><td class="source-num">#১১৫১</td><td class="source-grade-sahih">সহীহ</td></tr>
+        <tr><td>ইবনে মাজাহ</td><td class="source-num">#১২৭৮</td><td class="source-grade-sahih">সহীহ — আলবানী রহ.</td></tr>
+        <tr><td>মুসনাদ আহমদ</td><td class="source-num">#৬৬৮৮</td><td class="source-grade-sahih">সহীহ — আহমদ শাকির রহ.</td></tr>
+        <tr><td>তিরমিযী</td><td class="source-num">#৫৩৬</td><td class="source-grade-hasan">হাসান — ইমাম বুখারী রহ. সহীহ বলেছেন</td></tr>
+      </table>
+    </div>
+
+    <div class="before-card">
+      <div class="before-header">
+        <div class="before-header-icon">🌙</div>
+        <h3>ঈদগাহে যাওয়ার আগে করণীয়</h3>
+      </div>
+      <ul class="before-list">
+        <li>গোসল করুন</li>
+        <li>সুন্দর পোশাক পরুন — নবীজির ﷺ বিশেষ ইয়ামানি চাদর ছিল <em>(ইবনে মাজাহ #১৩১৫)</em></li>
+        <li>সুগন্ধি লাগান</li>
+        <li>ঈদুল ফিতরে বেজোড় খেজুর খেয়ে বের হন <em>(বুখারী #৯৫৩)</em></li>
+        <li>ঈদুল আযহায় না খেয়ে বের হন — কুরবানীর পর খাবেন</li>
+        <li>তাকবীর পড়তে পড়তে পায়ে হেঁটে ঈদগাহে যান <em>(তিরমিযী #৫৩০)</em></li>
+        <li>এক রাস্তায় যান — অন্য রাস্তায় ফিরুন <em>(বুখারী #৯৮৬)</em></li>
+        <li>মহিলারাও ঈদগাহে আসবেন <em>(বুখারী #৯৭৪, মুসলিম #৮৯০)</em></li>
+      </ul>
+    </div>
+
+    <div class="before-card">
+      <div class="before-header">
+        <div class="before-header-icon">📢</div>
+        <h3>গুরুত্বপূর্ণ মনে রাখুন</h3>
+      </div>
+      <ul class="before-list">
+        <li><strong>আযান নেই — ইকামত নেই</strong> <em>(মুসলিম #৮৮৭)</em></li>
+        <li>নামাযের আগে <strong>কোনো নফল নেই</strong> <em>(বুখারী #৯৮৯, মুসলিম #৮৮৪)</em></li>
+        <li>খুতবা নামাযের <strong>পরে</strong> <em>(বুখারী #৯৬২, মুসলিম #৮৮৪)</em></li>
+        <li>খোলা ময়দানে — ঈদগাহে নামায <em>(বুখারী #৯৫৬)</em></li>
+      </ul>
+    </div>
+
+    <div class="before-card">
+      <div class="before-header">
+        <div class="before-header-icon">☪️</div>
+        <h3>তাকবীর — ঘর থেকে ঈদগাহ পর্যন্ত</h3>
+      </div>
+      <div class="step-arabic">اللهُ أَكْبَرُ، اللهُ أَكْبَرُ، لَا إِلٰهَ إِلَّا اللهُ، وَاللهُ أَكْبَرُ، اللهُ أَكْبَرُ، وَلِلَّهِ الْحَمْدُ</div>
+    </div>
+
+    <button class="nav-btn" onclick="showTab('rakat1')">১ম রাকাত শুরু করুন →</button>
+  </div>
+
+  <!-- Rakat 1 -->
+  <div class="tab-panel" id="rakat1">
+    <div class="rakat-header">
+      <div class="rakat-badge">🕌 প্রথম রাকাত</div>
+      <div class="rakat-line"></div>
+    </div>
+
+    <div class="compare-note">
+      ⭐ <strong>দলিল:</strong> আমর ইবনে শুআইব রা. → পিতা → দাদার সূত্রে — নবী ﷺ প্রথম রাকাতে কিরাআতের <strong>আগে ৭টি</strong> তাকবীর দিতেন।
+      <br><em>আবু দাউদ #১১৫১ • ইবনে মাজাহ #১২৭৮ • আহমদ #৬৬৮৮</em>
+    </div>
+
+    <div class="step-card">
+      <div class="step-top">
+        <div class="step-num">১</div>
+        <div class="step-body">
+          <div class="step-title">নিয়ত করুন</div>
+          <div class="step-desc">মনে মনে নিয়ত — "দুই রাকাত ঈদের নামায আদায় করছি।"</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-card special">
+      <div class="step-top">
+        <div class="step-num gold">২</div>
+        <div class="step-body">
+          <div class="step-title">তাকবীরে তাহরীমা</div>
+          <div class="step-desc">দুই হাত কাঁধ বরাবর তুলুন — <strong>আল্লাহু আকবার</strong> বলুন — হাত বাঁধুন।</div>
+          <span class="hand-indicator bind">✋ তুলুন → বাঁধুন</span>
+        </div>
+      </div>
+      <div class="step-arabic">اللهُ أَكْبَرُ</div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-top">
+        <div class="step-num">৩</div>
+        <div class="step-body">
+          <div class="step-title">ছানা পড়ুন</div>
+          <div class="step-desc">হাত বাঁধা অবস্থায় ছানা পড়ুন।</div>
+        </div>
+      </div>
+      <div class="step-arabic">سُبْحَانَكَ اللّٰهُمَّ وَبِحَمْدِكَ وَتَبَارَكَ اسْمُكَ وَتَعَالٰى جَدُّكَ وَلَا إِلٰهَ غَيْرُكَ</div>
+    </div>
+
+    <div class="step-card takbir"><div class="step-top"><div class="step-num">৪</div><div class="step-body"><div class="step-title">১ম অতিরিক্ত তাকবীর</div><div class="step-desc">হাত কাঁধ বরাবর তুলুন — <strong>আল্লাহু আকবার</strong> — হাত দুই পাশে ছেড়ে দিন।</div><span class="hand-indicator release">🤲 তুলুন → ছেড়ে দিন</span></div></div></div>
+
+    <div class="step-card takbir"><div class="step-top"><div class="step-num">৫</div><div class="step-body"><div class="step-title">২য় অতিরিক্ত তাকবীর</div><div class="step-desc">হাত কাঁধ বরাবর তুলুন — <strong>আল্লাহু আকবার</strong> — হাত ছেড়ে দিন।</div><span class="hand-indicator release">🤲 তুলুন → ছেড়ে দিন</span></div></div></div>
+
+    <div class="step-card takbir"><div class="step-top"><div class="step-num">৬</div><div class="step-body"><div class="step-title">৩য় অতিরিক্ত তাকবীর</div><div class="step-desc">হাত কাঁধ বরাবর তুলুন — <strong>আল্লাহু আকবার</strong> — হাত ছেড়ে দিন।</div><span class="hand-indicator release">🤲 তুলুন → ছেড়ে দিন</span></div></div></div>
+
+    <div class="step-card takbir"><div class="step-top"><div class="step-num">৭</div><div class="step-body"><div class="step-title">৪র্থ অতিরিক্ত তাকবীর</div><div class="step-desc">হাত কাঁধ বরাবর তুলুন — <strong>আল্লাহু আকবার</strong> — হাত ছেড়ে দিন।</div><span class="hand-indicator release">🤲 তুলুন → ছেড়ে দিন</span></div></div></div>
+
+    <div class="step-card takbir"><div class="step-top"><div class="step-num">৮</div><div class="step-body"><div class="step-title">৫ম অতিরিক্ত তাকবীর</div><div class="step-desc">হাত কাঁধ বরাবর তুলুন — <strong>আল্লাহু আকবার</strong> — হাত ছেড়ে দিন।</div><span class="hand-indicator release">🤲 তুলুন → ছেড়ে দিন</span></div></div></div>
+
+    <div class="step-card takbir"><div class="step-top"><div class="step-num">৯</div><div class="step-body"><div class="step-title">৬ষ্ঠ অতিরিক্ত তাকবীর</div><div class="step-desc">হাত কাঁধ বরাবর তুলুন — <strong>আল্লাহু আকবার</strong> — হাত ছেড়ে দিন।</div><span class="hand-indicator release">🤲 তুলুন → ছেড়ে দিন</span></div></div></div>
+
+    <div class="step-card takbir warning">
+      <div class="step-top">
+        <div class="step-num gold">১০</div>
+        <div class="step-body">
+          <div class="step-title">৭ম অতিরিক্ত তাকবীর ⭐</div>
+          <div class="step-desc">হাত কাঁধ বরাবর তুলুন — <strong>আল্লাহু আকবার</strong> — হাত ছেড়ে দিন — তারপর <strong>হাত বাঁধুন।</strong></div>
+          <span class="hand-indicator release">🤲 তুলুন → ছেড়ে দিন → বাঁধুন</span>
+        </div>
+      </div>
+      <div class="takbir-count"><span class="count-label">✅ মোট:</span><span class="count-pill">৭টি অতিরিক্ত তাকবীর সম্পন্ন</span></div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-top">
+        <div class="step-num">১১</div>
+        <div class="step-body">
+          <div class="step-title">কিরাআত</div>
+          <div class="step-desc">আউযুবিল্লাহ → বিসমিল্লাহ → সূরা ফাতিহা → <strong>সূরা আ'লা বা সূরা ক্বাফ</strong></div>
+          <span class="hand-indicator bind">✋ হাত বাঁধা</span>
+        </div>
+      </div>
+      <div class="step-arabic">سَبِّحِ اسْمَ رَبِّكَ الْأَعْلَى — سورة الأعلى</div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-top">
+        <div class="step-num">১২</div>
+        <div class="step-body">
+          <div class="step-title">রুকু → সিজদা</div>
+          <div class="step-desc">আল্লাহু আকবার → রুকু → সামিআল্লাহু লিমান হামিদাহ → দুটি সিজদা → দ্বিতীয় রাকাতে দাঁড়ান।</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="nav-btn" onclick="showTab('rakat2')">২য় রাকাত →</button>
+  </div>
+
+  <!-- Rakat 2 -->
+  <div class="tab-panel" id="rakat2">
+    <div class="rakat-header">
+      <div class="rakat-badge">🕌 দ্বিতীয় রাকাত</div>
+      <div class="rakat-line"></div>
+    </div>
+
+    <div class="compare-note">
+      ⭐ <strong>দলিল:</strong> দ্বিতীয় রাকাতে কিরাআতের <strong>পরে ৫টি</strong> তাকবীর।
+      <br><em>তিরমিযী #৫৩৬ — ইমাম বুখারী রহ. এটিকে সহীহ বলেছেন</em>
+    </div>
+
+    <div class="step-card warning">
+      <div class="step-top">
+        <div class="step-num gold">১</div>
+        <div class="step-body">
+          <div class="step-title">⭐ কিরাআত আগে!</div>
+          <div class="step-desc">বিসমিল্লাহ → সূরা ফাতিহা → <strong>সূরা গাশিয়া বা সূরা ক্বামার</strong> — তারপর তাকবীর।</div>
+          <span class="hand-indicator bind">✋ হাত বাঁধা</span>
+        </div>
+      </div>
+      <div class="step-arabic">هَلْ أَتَاكَ حَدِيثُ الْغَاشِيَةِ — سورة الغاشية</div>
+    </div>
+
+    <div class="step-card takbir"><div class="step-top"><div class="step-num">২</div><div class="step-body"><div class="step-title">১ম অতিরিক্ত তাকবীর</div><div class="step-desc">হাত কাঁধ বরাবর তুলুন — <strong>আল্লাহু আকবার</strong> — হাত ছেড়ে দিন।</div><span class="hand-indicator release">🤲 তুলুন → ছেড়ে দিন</span></div></div></div>
+
+    <div class="step-card takbir"><div class="step-top"><div class="step-num">৩</div><div class="step-body"><div class="step-title">২য় অতিরিক্ত তাকবীর</div><div class="step-desc">হাত কাঁধ বরাবর তুলুন — <strong>আল্লাহু আকবার</strong> — হাত ছেড়ে দিন।</div><span class="hand-indicator release">🤲 তুলুন → ছেড়ে দিন</span></div></div></div>
+
+    <div class="step-card takbir"><div class="step-top"><div class="step-num">৪</div><div class="step-body"><div class="step-title">৩য় অতিরিক্ত তাকবীর</div><div class="step-desc">হাত কাঁধ বরাবর তুলুন — <strong>আল্লাহু আকবার</strong> — হাত ছেড়ে দিন।</div><span class="hand-indicator release">🤲 তুলুন → ছেড়ে দিন</span></div></div></div>
+
+    <div class="step-card takbir"><div class="step-top"><div class="step-num">৫</div><div class="step-body"><div class="step-title">৪র্থ অতিরিক্ত তাকবীর</div><div class="step-desc">হাত কাঁধ বরাবর তুলুন — <strong>আল্লাহু আকবার</strong> — হাত ছেড়ে দিন।</div><span class="hand-indicator release">🤲 তুলুন → ছেড়ে দিন</span></div></div></div>
+
+    <div class="step-card takbir warning">
+      <div class="step-top">
+        <div class="step-num gold">৬</div>
+        <div class="step-body">
+          <div class="step-title">৫ম অতিরিক্ত তাকবীর ⭐</div>
+          <div class="step-desc">হাত কাঁধ বরাবর তুলুন — <strong>আল্লাহু আকবার</strong> — হাত দুই পাশে ছেড়ে দিন।</div>
+          <span class="hand-indicator release">🤲 তুলুন → ছেড়ে দিন</span>
+        </div>
+      </div>
+      <div class="takbir-count"><span class="count-label">✅ মোট:</span><span class="count-pill">৫টি অতিরিক্ত তাকবীর সম্পন্ন</span></div>
+    </div>
+
+    <div class="step-card special">
+      <div class="step-top">
+        <div class="step-num gold">৭</div>
+        <div class="step-body">
+          <div class="step-title">রুকুর তাকবীর → রুকু</div>
+          <div class="step-desc"><strong>আল্লাহু আকবার</strong> বলে সরাসরি রুকুতে যান → তাসবীহ → উঠুন।</div>
+          <span class="hand-indicator rukoo">🙇 রুকুতে যান</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-card"><div class="step-top"><div class="step-num">৮</div><div class="step-body"><div class="step-title">সিজদা → তাশাহহুদ</div><div class="step-desc">দুটি সিজদা → বসুন → তাশাহহুদ → দরুদ → দুআ মাসুরা।</div></div></div></div>
+
+    <div class="step-card special">
+      <div class="step-top">
+        <div class="step-num gold">৯</div>
+        <div class="step-body">
+          <div class="step-title">সালাম ফেরান</div>
+          <div class="step-desc">ডানে → বামে সালাম ফেরান।</div>
+        </div>
+      </div>
+      <div class="step-arabic">اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ</div>
+    </div>
+
+    <div class="after-card">
+      <div class="after-header">নামাযের পরে</div>
+      <div class="after-item"><div>🎙️</div><div>ইমাম <strong>খুতবা</strong> দেবেন — মনোযোগ দিয়ে শুনুন। <em>(বুখারী #৯৬২)</em></div></div>
+      <div class="after-item"><div>🤝</div><div>কোলাকুলি ও শুভেচ্ছা বিনিময় করুন।</div></div>
+      <div class="dua-box">
+        <div class="dua-arabic">تَقَبَّلَ اللهُ مِنَّا وَمِنْكُمْ</div>
+        <div class="dua-bangla">"আল্লাহ আমাদের ও আপনার আমল কবুল করুন"</div>
+      </div>
+    </div>
+
+    <button class="nav-btn" onclick="showTab('summary')">হাদিস ও সারসংক্ষেপ →</button>
+  </div>
+
+  <!-- Summary -->
+  <div class="tab-panel" id="summary">
+    <div class="rakat-header">
+      <div class="rakat-badge">📚 হাদিস ও সারসংক্ষেপ</div>
+      <div class="rakat-line"></div>
+    </div>
+
+    <!-- Full hadis reference -->
+    <div class="summary-card">
+      <div class="summary-header">সহীহ হাদিসের পূর্ণ তালিকা</div>
+      <table class="source-table">
+        <tr><th>রাবী</th><th>কিতাব</th><th>নম্বর</th><th>মান</th></tr>
+        <tr><td>আমর ইবনে শুআইব রা.</td><td>আবু দাউদ</td><td class="source-num">#১১৫১</td><td class="source-grade-sahih">সহীহ</td></tr>
+        <tr><td>আমর ইবনে শুআইব রা.</td><td>ইবনে মাজাহ</td><td class="source-num">#১২৭৮</td><td class="source-grade-sahih">সহীহ — আলবানী রহ.</td></tr>
+        <tr><td>আমর ইবনে শুআইব রা.</td><td>মুসনাদ আহমদ</td><td class="source-num">#৬৬৮৮</td><td class="source-grade-sahih">সহীহ — আহমদ শাকির রহ.</td></tr>
+        <tr><td>কাসীর ইবনে আব্দুল্লাহ রা.</td><td>তিরমিযী</td><td class="source-num">#৫৩৬</td><td class="source-grade-hasan">হাসান — বুখারী রহ. সহীহ বলেছেন</td></tr>
+        <tr><td>আবু হুরায়রা রা.</td><td>মুয়াত্তা মালেক</td><td class="source-num">ঈদ অধ্যায়</td><td class="source-grade-sahih">সহীহ আমল</td></tr>
+        <tr><td>জাবির রা.</td><td>বায়হাকী</td><td class="source-num">সুনান কুবরা</td><td class="source-grade-hasan">হাসান</td></tr>
+      </table>
+    </div>
+
+    <div class="summary-card" style="margin-top:12px;">
+      <div class="summary-header">প্রথম রাকাত — সংক্ষেপ</div>
+      <table class="summary-table">
+        <tr><th>ধাপ</th><th>কাজ</th><th>হাত</th></tr>
+        <tr><td>১</td><td>নিয়ত</td><td>—</td></tr>
+        <tr><td>২</td><td>তাহরীমা</td><td>তুলুন → বাঁধুন</td></tr>
+        <tr><td>৩</td><td>ছানা</td><td>বাঁধা</td></tr>
+        <tr><td>৪–১০</td><td>৭টি অতিরিক্ত তাকবীর</td><td>প্রতিটিতে তুলুন → ছাড়ুন</td></tr>
+        <tr><td>১০⭐</td><td>৭ম তাকবীরের পর</td><td>ছাড়ুন → বাঁধুন</td></tr>
+        <tr><td>১১</td><td>কিরাআত (আ'লা/ক্বাফ)</td><td>বাঁধা</td></tr>
+        <tr><td>১২</td><td>রুকু → সিজদা</td><td>—</td></tr>
+      </table>
+    </div>
+
+    <div class="summary-card" style="margin-top:12px;">
+      <div class="summary-header">দ্বিতীয় রাকাত — সংক্ষেপ</div>
+      <table class="summary-table">
+        <tr><th>ধাপ</th><th>কাজ</th><th>হাত</th></tr>
+        <tr><td>১⭐</td><td>কিরাআত আগে (গাশিয়া/ক্বামার)</td><td>বাঁধা</td></tr>
+        <tr><td>২–৬</td><td>৫টি অতিরিক্ত তাকবীর</td><td>প্রতিটিতে তুলুন → ছাড়ুন</td></tr>
+        <tr><td>৭</td><td>রুকুর তাকবীর → রুকু</td><td>রুকুতে যান</td></tr>
+        <tr><td>৮</td><td>সিজদা → তাশাহহুদ</td><td>—</td></tr>
+        <tr><td>৯</td><td>সালাম</td><td>—</td></tr>
+      </table>
+    </div>
+
+    <div class="summary-card" style="margin-top:12px;">
+      <div class="summary-header">মূল পার্থক্য</div>
+      <table class="summary-table">
+        <tr><th></th><th>১ম রাকাত</th><th>২য় রাকাত</th></tr>
+        <tr><td>তাকবীর কখন</td><td>কিরাআতের <strong>আগে</strong></td><td>কিরাআতের <strong>পরে</strong></td></tr>
+        <tr><td>তাকবীর সংখ্যা</td><td><strong>৭টি</strong></td><td><strong>৫টি</strong></td></tr>
+        <tr><td>শেষ তাকবীরে</td><td>ছাড়ুন → বাঁধুন</td><td>ছাড়ুন → রুকু</td></tr>
+        <tr><td>সূরা</td><td>আ'লা / ক্বাফ</td><td>গাশিয়া / ক্বামার</td></tr>
+      </table>
+    </div>
+
+    <div style="text-align:center; padding: 20px 0 8px;">
+      <div style="font-family: 'Amiri', serif; font-size: 20px; color: var(--navy); margin-bottom: 6px;">صَلُّوا كَمَا رَأَيْتُمُونِي أُصَلِّي</div>
+      <div style="font-size: 12px; color: #777; margin-bottom: 4px;">"তোমরা আমাকে যেভাবে নামায পড়তে দেখেছ, সেভাবে পড়ো।" — বুখারী #৬৩১</div>
+      <div style="font-size: 13px; color: #555; margin-top: 8px;">আল্লাহ আমাদের সহীহ আমল কবুল করুন — আমীন</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div class="footer-arabic">تَقَبَّلَ اللهُ مِنَّا وَمِنْكُمْ</div>
+  সহীহ হাদিস অনুযায়ী • আবু দাউদ #১১৫১ • ইবনে মাজাহ #১২৭৮ • আহমদ #৬৬৮৮ • তিরমিযী #৫৩৬
+</div>
+
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    const tabs = ['before', 'rakat1', 'rakat2', 'summary'];
+    document.querySelectorAll('.tab-btn')[tabs.indexOf(id)].classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
